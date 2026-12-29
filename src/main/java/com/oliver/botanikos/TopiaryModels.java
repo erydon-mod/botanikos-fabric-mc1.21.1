@@ -38,7 +38,7 @@ final class TopiaryModels {
 
     static void register() {
         Block[] blocks = VARIANTS.keySet().stream()
-            .map(path -> Registries.BLOCK.get(new Identifier(NAMESPACE, path)))
+            .map(path -> Registries.BLOCK.get(Identifier.of(NAMESPACE, path)))
             .toArray(Block[]::new);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutoutMipped(), blocks);
         ColorProviderRegistry.ITEM.register((stack, shade) -> shade * 0x00010101, blocks);
@@ -46,15 +46,16 @@ final class TopiaryModels {
         ModelLoadingPlugin.register(context -> {
             Map<MeshKey, List<List<TopiaryMesh.Face>>> meshes = new ConcurrentHashMap<>();
             context.modifyModelAfterBake().register((original, bake) -> {
-                if (original == null || !(bake.id() instanceof ModelIdentifier id) || !id.getNamespace().equals(NAMESPACE)) {
+                ModelIdentifier id = bake.topLevelId();
+                if (original == null || id == null || !id.id().getNamespace().equals(NAMESPACE)) {
                     return original;
                 }
-                Variant variant = VARIANTS.get(id.getPath());
+                Variant variant = VARIANTS.get(id.id().getPath());
                 if (variant == null) {
                     return original;
                 }
-                boolean inventory = id.getVariant().equals("inventory");
-                String state = id.getVariant();
+                boolean inventory = id.variant().equals("inventory");
+                String state = id.variant();
                 boolean canonical = variant.legacySize == 0;
                 int size = canonical ? (inventory ? 1 : value(state, "size")) : variant.legacySize;
                 int layers = canonical && !inventory ? value(state, "layers") : 8;
@@ -129,7 +130,7 @@ final class TopiaryModels {
     }
 
     private static SpriteIdentifier sprite(String path) {
-        return new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, new Identifier(NAMESPACE, "block/" + path));
+        return new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, Identifier.of(NAMESPACE, "block/" + path));
     }
 
     private static void bakeFaces(List<BakedQuad> quads, List<TopiaryMesh.Face> faces, Sprite leaves, Sprite sprigs, Sprite stem,

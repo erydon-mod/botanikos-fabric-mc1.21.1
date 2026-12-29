@@ -6,13 +6,13 @@ import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringIdentifiable;
@@ -202,21 +202,21 @@ final class WisteriaBlock extends Block {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
+    public ItemActionResult onUseWithItem(ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
                               BlockHitResult hit) {
-        if (hand != Hand.MAIN_HAND || !player.getStackInHand(hand).isEmpty() || player.isSneaking()) {
-            return ActionResult.PASS;
+        if (hand != Hand.MAIN_HAND || !heldStack.isEmpty() || player.isSneaking()) {
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!world.isClient && player.canModifyAt(world, pos)) {
             BlockState next = state.cycle(GROWTH);
             world.setBlockState(pos, next, Block.NOTIFY_ALL);
             player.sendMessage(Text.translatable("message.botanikos.wisteria." + next.get(GROWTH).asString()), true);
         }
-        return ActionResult.success(world.isClient);
+        return ItemActionResult.success(world.isClient);
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, BlockView world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, net.minecraft.item.Item.TooltipContext source, List<Text> tooltip, TooltipType context) {
         tooltip.add(Text.translatable("tooltip.botanikos.wisteria").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.botanikos.wisteria.train").formatted(Formatting.GRAY));
     }

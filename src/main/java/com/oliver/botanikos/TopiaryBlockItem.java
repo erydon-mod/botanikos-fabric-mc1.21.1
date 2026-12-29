@@ -2,13 +2,13 @@ package com.oliver.botanikos;
 
 import java.util.List;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
@@ -65,16 +65,15 @@ final class TopiaryBlockItem extends PlantingSurface.PlantedItem {
         if (state == null || !canPlace(context, state)) {
             return null;
         }
-        NbtCompound tag = context.getStack().getSubNbt("BlockStateTag");
         if (context instanceof StackPlacement stack) {
-            if (tag != null && tag.contains("layers") && TopiaryBlock.LAYERS.parse(tag.get("layers").asString())
-                .filter(value -> value != stack.layers).isPresent()) {
-                return null;
-            }
             state = state.with(TopiaryBlock.LAYERS, stack.layers);
         }
-        int size = tag != null && tag.contains("size") ? TopiaryBlock.SIZE.parse(tag.get("size").asString())
-            .orElse(state.get(TopiaryBlock.SIZE)) : state.get(TopiaryBlock.SIZE);
+        var properties = context.getStack().get(DataComponentTypes.BLOCK_STATE);
+        BlockState placed = properties == null ? state : properties.applyToState(state);
+        if (context instanceof StackPlacement stack && placed.get(TopiaryBlock.LAYERS) != stack.layers) {
+            return null;
+        }
+        int size = placed.get(TopiaryBlock.SIZE);
         return context.getBlockPos().getY() + size <= context.getWorld().getTopY() ? state : null;
     }
 
@@ -110,8 +109,8 @@ final class TopiaryBlockItem extends PlantingSurface.PlantedItem {
         }
 
         @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            block.canonicalBlock().appendTooltip(stack, world, tooltip, context);
+        public void appendTooltip(ItemStack stack, net.minecraft.item.Item.TooltipContext source, List<Text> tooltip, TooltipType context) {
+            block.canonicalBlock().appendTooltip(stack, source, tooltip, context);
         }
 
         @Override

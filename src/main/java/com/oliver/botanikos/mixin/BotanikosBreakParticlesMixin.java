@@ -40,7 +40,8 @@ abstract class BotanikosBreakParticlesMixin {
 
         // Sample the entire outline by volume so large crowns get an even burst.
         List<Box> boxes = shape.getBoundingBoxes();
-        double total = boxes.stream().mapToDouble(BotanikosBreakParticlesMixin::botanikos$volume).sum();
+        double total = 0.0;
+        for (var part : boxes) total += botanikos$volume(part);
         if (total <= 0.0) {
             return;
         }

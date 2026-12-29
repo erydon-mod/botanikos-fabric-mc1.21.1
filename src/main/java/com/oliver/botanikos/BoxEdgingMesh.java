@@ -53,6 +53,8 @@ final class BoxEdgingMesh {
         }
     }
 
+    private static final Layer[] LAYERS = Layer.values();
+
     private enum Layer {
         OUTER(0, 1.0f),
         MIDDLE(0.035f, 0.76f),
@@ -194,7 +196,7 @@ final class BoxEdgingMesh {
         }
         List<Face> cap = new ArrayList<>();
         if (top) closeSteps(cap, owned.key & ~owned.rounded & ~neighbour.key, 1, foliage);
-        for (Layer layer : Layer.values()) {
+        for (Layer layer : LAYERS) {
             float y = top ? 1 - layer.inset : layer.inset;
             emitCap(cap, difference(footprint(owned, layer), footprint(neighbour, layer)), y, top, layer);
         }
@@ -205,7 +207,7 @@ final class BoxEdgingMesh {
     // walls on tall pieces even when the engine culls the top of a stack.
     static List<Face> flatRoof(int key) {
         List<Face> roof = new ArrayList<>();
-        for (Layer layer : Layer.values()) {
+        for (Layer layer : LAYERS) {
             emitCap(roof, footprint(key, layer), 1 - layer.inset, true, layer);
         }
         return roof;
@@ -228,7 +230,7 @@ final class BoxEdgingMesh {
         for (int side = 0; side < portCount; side++) {
             ports.add(new Port(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>()));
         }
-        for (Layer layer : Layer.values()) {
+        for (Layer layer : LAYERS) {
             List<List<Point>> base = footprint(lower, layer);
             List<List<Point>> crown = changed ? footprint(upper, layer) : base;
             List<Edge> baseEdges = outline(base, key <= 15 && lower.rounded != 0);
@@ -360,7 +362,7 @@ final class BoxEdgingMesh {
     }
 
     private static void seatWallPage(List<Face> faces, List<TopiaryMesh.Vertex> vertices, Face face, int page) {
-        Layer layer = Layer.values()[face.projection % 3];
+        Layer layer = LAYERS[face.projection % LAYERS.length];
         List<TopiaryMesh.Vertex> projected = new ArrayList<>(vertices.size());
         for (TopiaryMesh.Vertex vertex : vertices) {
             float u = switch (layer) {

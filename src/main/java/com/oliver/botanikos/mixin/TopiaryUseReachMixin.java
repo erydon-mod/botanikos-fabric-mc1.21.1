@@ -15,6 +15,15 @@ abstract class TopiaryUseReachMixin {
     @Shadow public ServerPlayerEntity player;
 
     @ModifyExpressionValue(method = "onPlayerInteractBlock", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerPlayerEntity;canInteractWithBlockAt(Lnet/minecraft/util/math/BlockPos;D)Z"))
+    private boolean botanikos$canReach(boolean vanilla, PlayerInteractBlockC2SPacket packet) {
+        if (vanilla) return true;
+        var hit = packet.getBlockHitResult();
+        Vec3d center = Vec3d.ofCenter(hit.getBlockPos());
+        return TopiaryInteraction.reachPoint(player, center, hit.getPos()) != center;
+    }
+
+    @ModifyExpressionValue(method = "onPlayerInteractBlock", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/util/math/Vec3d;ofCenter(Lnet/minecraft/util/math/Vec3i;)Lnet/minecraft/util/math/Vec3d;"))
     private Vec3d botanikos$crownReach(Vec3d center, PlayerInteractBlockC2SPacket packet) {
         return TopiaryInteraction.reachPoint(player, center, packet.getBlockHitResult().getPos());

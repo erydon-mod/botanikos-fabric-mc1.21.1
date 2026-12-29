@@ -55,18 +55,19 @@ final class OrnamentalGrassModels extends ForwardingBakedModel {
             (plants, context) -> {
                 Map<OrnamentalGrass, Atlas> atlases = new ConcurrentHashMap<>();
                 context.modifyModelAfterBake().register((model, bake) -> {
-                    if (model == null || !(bake.id() instanceof ModelIdentifier id)
-                        || !id.getNamespace().equals("botanikos") || id.getVariant().equals("inventory")) {
+                    ModelIdentifier id = bake.topLevelId();
+                    if (model == null || id == null
+                        || !id.id().getNamespace().equals("botanikos") || id.variant().equals("inventory")) {
                         return model;
                     }
-                    Plant plant = plants.get(id.getPath());
+                    Plant plant = plants.get(id.id().getPath());
                     if (plant == null) {
                         return model;
                     }
                     Atlas atlas = atlases.computeIfAbsent(plant.grass, grass -> {
                         Sprite[] pages = new Sprite[OrnamentalGrassMesh.PAGE_COUNT];
                         for (int i = 0; i < pages.length; i++) {
-                            Identifier page = new Identifier("botanikos", OrnamentalGrassMesh.pagePath(i));
+                            Identifier page = Identifier.of("botanikos", OrnamentalGrassMesh.pagePath(i));
                             pages[i] = bake.textureGetter().apply(new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, page));
                         }
                         return new Atlas(plant.data, pages);
@@ -81,7 +82,7 @@ final class OrnamentalGrassModels extends ForwardingBakedModel {
     private static Map<String, Plant> load(ResourceManager resources) {
         Map<String, Plant> plants = new HashMap<>();
         for (var grass : OrnamentalGrass.values()) {
-            Identifier id = new Identifier("botanikos", "grass/" + grass.path() + ".bin");
+            Identifier id = Identifier.of("botanikos", "grass/" + grass.path() + ".bin");
             try (var stream = resources.open(id)) {
                 plants.put(grass.path(), new Plant(grass, OrnamentalGrassMesh.read(stream)));
             } catch (IOException e) {

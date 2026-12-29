@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.client.render.block.BlockModels;
 import net.minecraft.client.render.model.json.ModelVariantMap;
 import net.minecraft.item.ItemStack;
@@ -56,11 +56,11 @@ public final class OrnamentalGrassTest {
 
     private static void checkModels(OrnamentalGrass grass) throws IOException {
         var block = Botanikos.grass(grass);
-        Identifier id = new Identifier("botanikos", grass.path());
+        Identifier id = Identifier.of("botanikos", grass.path());
         check(Registries.BLOCK.get(id) == block && Registries.ITEM.get(id) == block.asItem(), "Missing " + id);
         check(block.getDefaultState().get(OrnamentalGrassBlock.SIZE) == 2, "Expected a medium " + id);
         var tooltip = new ArrayList<Text>();
-        block.appendTooltip(new ItemStack(block), null, tooltip, TooltipContext.BASIC);
+        block.appendTooltip(new ItemStack(block), null, tooltip, TooltipType.BASIC);
         String resizeKey = grass.isLavender() ? "tooltip.botanikos.lavender.resize" : "tooltip.botanikos.grass.resize";
         check(tooltip.stream().anyMatch(line -> line.getContent() instanceof TranslatableTextContent text
             && resizeKey.equals(text.getKey())), "Wrong resize hint for " + id);
@@ -72,7 +72,7 @@ public final class OrnamentalGrassTest {
             var models = ModelVariantMap.fromJson(context, new InputStreamReader(stream, StandardCharsets.UTF_8));
             // Distinct single-model weights keep Minecraft from skipping redraws on size or layer changes.
             check(models.getAllModels().size() == 24, "Merged size or layer states for " + id);
-            var fallback = new Identifier("botanikos", "block/" + grass.path());
+            var fallback = Identifier.of("botanikos", "block/" + grass.path());
             for (var state : block.getStateManager().getStates()) {
                 var model = models.getVariant(BlockModels.getModelId(state).getVariant());
                 check(model != null && model.getVariants().size() == 1

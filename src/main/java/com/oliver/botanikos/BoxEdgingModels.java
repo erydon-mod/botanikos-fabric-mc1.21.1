@@ -56,24 +56,25 @@ final class BoxEdgingModels {
         ModelLoadingPlugin.register(context -> {
             Map<Style, AtlasMeshes> atlases = new ConcurrentHashMap<>();
             context.modifyModelAfterBake().register((model, bake) -> {
-                if (model == null || !(bake.id() instanceof ModelIdentifier id)
-                    || !id.getNamespace().equals(Botanikos.BOX_EDGING_ID.getNamespace())) {
+                ModelIdentifier id = bake.topLevelId();
+                if (model == null || id == null
+                    || !id.id().getNamespace().equals(Botanikos.BOX_EDGING_ID.getNamespace())) {
                     return model;
                 }
-                Style style = styles.get(id.getPath());
+                Style style = styles.get(id.id().getPath());
                 if (style == null) {
                     return model;
                 }
                 AtlasMeshes meshes = atlases.computeIfAbsent(style, variety -> new AtlasMeshes(variety,
                     bake.textureGetter().apply(variety.leaves), bake.textureGetter().apply(variety.sprigs),
                     bake.textureGetter().apply(variety.repeat)));
-                return new EdgingModel(model, meshes, id.getVariant().equals("inventory"));
+                return new EdgingModel(model, meshes, id.variant().equals("inventory"));
             });
         });
     }
 
     private static SpriteIdentifier sprite(String path) {
-        return new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, new Identifier("botanikos", "block/" + path));
+        return new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, Identifier.of("botanikos", "block/" + path));
     }
 
     private static int profile(BlockState state) {

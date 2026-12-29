@@ -10,7 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateManager;
@@ -220,7 +220,7 @@ final class BoxEdgingBlock extends Block {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, BlockView world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, net.minecraft.item.Item.TooltipContext source, List<Text> tooltip, TooltipType context) {
         tooltip.add(Text.translatable(tooltipKey).formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.botanikos.hedge.diagonal").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.botanikos.hedge.stack").formatted(Formatting.GRAY));

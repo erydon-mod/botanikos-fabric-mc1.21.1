@@ -9,7 +9,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.NoticeScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.option.ChatVisibility;
+import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.text.Text;
 import org.slf4j.LoggerFactory;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
-/** Standalone copy of ERYDON's 1.20.1 client check. Only one family member registers it. */
+/** Standalone copy of ERYDON's 1.21.1 client check. Only one family member registers it. */
 public final class RendererNotice implements ClientModInitializer {
     private static final FabricLoader LOADER = FabricLoader.getInstance();
     private boolean shown;
@@ -60,8 +60,8 @@ public final class RendererNotice implements ClientModInitializer {
                         .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("absent"))
                 .collect(Collectors.joining(" "));
         LoggerFactory.getLogger("ERYDON").warn("No Fabric renderer registered. Affected features: {}. "
-                + "Restore Indigo with Fabric API 0.92.13 or use Sodium 0.5.13 with Indium 1.0.36 "
-                + "for Fabric 1.20.1. Restart Minecraft. [{}]", affected, versions);
+                + "Restore Indigo with Fabric API 0.116.12 or use Sodium 0.6.13 or later "
+                + "for Fabric 1.21.1. Restart Minecraft. [{}]", affected, versions);
 
         // The title can be created before or after CLIENT_STARTED. Never replace a loading screen.
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {

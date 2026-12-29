@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.mesh.Mesh;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
@@ -19,7 +18,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -53,10 +52,9 @@ public final class LawnBenchmark implements BlockRenderView {
     private int reads;
 
     public static void main(String[] args) throws IOException {
-        RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
-        var id = new Identifier("botanikos", "benchmark");
+        var id = Identifier.of("botanikos", "benchmark");
         try (var contents = new SpriteContents(id, new SpriteDimensions(64, 64),
-                new NativeImage(64, 64, false), AnimationResourceMetadata.EMPTY)) {
+                new NativeImage(64, 64, false), ResourceMetadata.NONE)) {
             Sprite sprite = new Sprite(id, contents, 1024, 1024, 512, 512) {};
             var models = new LawnSurfaceModel[FACING.length][FULL + 1];
             for (int turn = 0; turn < FACING.length; turn++) {
@@ -64,7 +62,7 @@ public final class LawnBenchmark implements BlockRenderView {
                 for (int h = 1; h <= FULL; h++) {
                     String path = "/assets/botanikos/models/block/mowed_lawn" + (h == FULL ? "" : "_layer_" + h) + ".json";
                     try (var reader = new InputStreamReader(LawnBenchmark.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
-                        var baked = JsonUnbakedModel.deserialize(reader).bake(null, key -> sprite, ModelRotation.get(0, turn * 90), id);
+                        var baked = JsonUnbakedModel.deserialize(reader).bake(null, key -> sprite, ModelRotation.get(0, turn * 90));
                         models[turn][h] = new LawnSurfaceModel(baked, FACING[turn], sprite, m -> m, meshes, Math.min(8, h) / 8f);
                     }
                 }

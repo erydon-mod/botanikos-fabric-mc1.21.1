@@ -226,6 +226,6 @@ final class LawnSlope {
     }
 
     private static final class Tags {
-        private static final TagKey<Block> FULL_GROUND = TagKey.of(RegistryKeys.BLOCK, new Identifier("botanikos", "slope_full_ground"));
+        private static final TagKey<Block> FULL_GROUND = TagKey.of(RegistryKeys.BLOCK, Identifier.of("botanikos", "slope_full_ground"));
     }
 }

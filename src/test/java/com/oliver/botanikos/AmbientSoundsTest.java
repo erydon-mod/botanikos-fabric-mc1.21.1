@@ -21,7 +21,7 @@ public final class AmbientSoundsTest {
                 var reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
                 for (var entry : JsonParser.parseReader(reader).getAsJsonArray()) {
                     // Unfiltered IDs cover every size, growth mode, direction and layer.
-                    Identifier id = new Identifier(entry.getAsString());
+                    Identifier id = Identifier.of(entry.getAsString());
                     if (groups.put(id, group) != null) throw new AssertionError("Duplicate AmbientSounds entry " + id);
                 }
             }

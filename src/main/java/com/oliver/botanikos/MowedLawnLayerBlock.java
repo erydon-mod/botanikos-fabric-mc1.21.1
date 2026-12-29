@@ -1,5 +1,6 @@
 package com.oliver.botanikos;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
@@ -30,6 +31,13 @@ public final class MowedLawnLayerBlock extends MowedLawnBlock implements Waterlo
         for (int layer = 0; layer < MAX_LAYERS; layer++) {
             SHAPES[layer] = createCuboidShape(0, 0, 0, 16, (layer + 1) * 2, 16);
         }
+    }
+
+    private static final MapCodec<MowedLawnLayerBlock> CODEC = createCodec(MowedLawnLayerBlock::new);
+
+    @Override
+    public MapCodec<? extends MowedLawnBlock> getCodec() {
+        return CODEC;
     }
 
     public MowedLawnLayerBlock(Settings settings) {
@@ -87,7 +95,7 @@ public final class MowedLawnLayerBlock extends MowedLawnBlock implements Waterlo
     }
 
     @Override
-    public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
+    public boolean canPathfindThrough(BlockState state, NavigationType type) {
         return type == NavigationType.LAND && state.get(LAYERS) < 5;
     }
 

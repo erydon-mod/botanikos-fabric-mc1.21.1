@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MeshBuilder;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadView;
@@ -16,7 +15,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -58,7 +57,6 @@ public final class HedgeSlopeTest implements BlockRenderView {
             new HedgeSlopeTest().junction(hedge);
             new HedgeSlopeTest().diagonals(hedge);
         }
-        RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
         new HedgeSlopeTest().render(Botanikos.BOX_EDGING, TopiaryMesh.Species.BUXUS, "box_edging_repeat");
         new HedgeSlopeTest().render(Botanikos.YEW_HEDGE, TopiaryMesh.Species.YEW, "yew_hedge_repeat");
         System.out.println("Hedge rims, lighting, slope joins, diagonals, texture phases, cache and outlines passed.");
@@ -192,9 +190,9 @@ public final class HedgeSlopeTest implements BlockRenderView {
 
     // The same saved state and texture phase must change slope when just the neighbours change.
     private void render(Block hedge, TopiaryMesh.Species species, String texture) {
-        var id = new Identifier("botanikos", "block/" + texture);
+        var id = Identifier.of("botanikos", "block/" + texture);
         try (var contents = new SpriteContents(id, new SpriteDimensions(64, 64),
-                new NativeImage(64, 64, false), AnimationResourceMetadata.EMPTY)) {
+                new NativeImage(64, 64, false), ResourceMetadata.NONE)) {
             var spriteId = new SpriteIdentifier(id, id);
             var style = new BoxEdgingModels.Style(hedge, species, spriteId, spriteId, spriteId);
             Sprite leaves = new Sprite(id, contents, 1024, 1024, 256, 256) {};

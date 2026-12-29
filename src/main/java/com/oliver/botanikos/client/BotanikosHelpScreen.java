@@ -15,7 +15,7 @@ import net.minecraft.util.Util;
 @Environment(EnvType.CLIENT)
 final class BotanikosHelpScreen extends Screen {
     private static final String PROJECT = "https://github.com/erydon-mod/botanikos";
-    private static final Identifier PLAQUE = new Identifier("botanikos", "textures/gui/botanikos-logo-gui.png");
+    private static final Identifier PLAQUE = Identifier.of("botanikos", "textures/gui/botanikos-logo-gui.png");
     private static final int FRAME_WIDTH = 256;
     private static final int FRAME_HEIGHT = 70;
     private static final int COLUMNS = 8;
@@ -44,13 +44,13 @@ final class BotanikosHelpScreen extends Screen {
     }
 
     private void addLink(int x, int y, int width, String label, String url) {
-        addDrawableChild(ButtonWidget.builder(Text.translatable(label), button -> ConfirmLinkScreen.open(url, this, false))
+        addDrawableChild(ButtonWidget.builder(Text.translatable(label), button -> ConfirmLinkScreen.open(this, url, false))
             .dimensions(x, y, width, 20).tooltip(Tooltip.of(Text.literal(url))).build());
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context);
+        renderBackground(context, mouseX, mouseY, delta);
         int left = (width - panelWidth()) / 2;
         int top = (height - PANEL_HEIGHT) / 2;
         int right = left + panelWidth();

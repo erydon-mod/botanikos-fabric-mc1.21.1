@@ -25,9 +25,9 @@ import net.minecraft.world.BlockRenderView;
 
 public final class BotanikosClient implements ClientModInitializer {
     private static final SpriteIdentifier LAWN_TOP = new SpriteIdentifier(
-        PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, new Identifier("botanikos", "block/mowed_lawn_top"));
+        PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, Identifier.of("botanikos", "block/mowed_lawn_top"));
     private static final SpriteIdentifier LAWN_FRONDS = new SpriteIdentifier(
-        PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, new Identifier("botanikos", "block/mowed_lawn_fronds"));
+        PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, Identifier.of("botanikos", "block/mowed_lawn_fronds"));
 
     @Override
     public void onInitializeClient() {
@@ -47,13 +47,14 @@ public final class BotanikosClient implements ClientModInitializer {
             record FrondTileSet(Sprite sprite, Direction facing) {}
             var frondAtlasMeshes = new ConcurrentHashMap<FrondTileSet, Mesh[]>();
             context.modifyModelAfterBake().register((model, bake) -> {
-                if (model == null || !(bake.id() instanceof ModelIdentifier id)
-                    || !id.getNamespace().equals(Botanikos.MOWED_LAWN_ID.getNamespace())
-                    || !(id.getPath().equals(Botanikos.MOWED_LAWN_ID.getPath())
-                        || id.getPath().equals(Botanikos.MOWED_LAWN_LAYER_ID.getPath()))) {
+                ModelIdentifier id = bake.topLevelId();
+                if (model == null || id == null
+                    || !id.id().getNamespace().equals(Botanikos.MOWED_LAWN_ID.getNamespace())
+                    || !(id.id().getPath().equals(Botanikos.MOWED_LAWN_ID.getPath())
+                        || id.id().getPath().equals(Botanikos.MOWED_LAWN_LAYER_ID.getPath()))) {
                     return model;
                 }
-                String variant = id.getVariant();
+                String variant = id.variant();
                 int separator = variant.indexOf(',');
                 Direction facing = switch (separator < 0 ? variant : variant.substring(0, separator)) {
                     case "facing=north" -> Direction.NORTH;

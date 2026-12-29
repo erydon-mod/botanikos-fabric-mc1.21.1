@@ -1,10 +1,11 @@
 package com.oliver.botanikos;
 
 import java.util.List;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateManager;
@@ -23,6 +24,13 @@ public class MowedLawnBlock extends HorizontalFacingBlock {
     private static final VoxelShape FULL_LAWN_OCCLUSION = VoxelShapes.union(
         createCuboidShape(0, 0, 0, 16, 14, 16), createCuboidShape(5, 14, 5, 11, 16, 11));
 
+    private static final MapCodec<MowedLawnBlock> CODEC = createCodec(MowedLawnBlock::new);
+
+    @Override
+    public MapCodec<? extends MowedLawnBlock> getCodec() {
+        return CODEC;
+    }
+
     public MowedLawnBlock(Settings settings) {
         super(settings);
         setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
@@ -39,7 +47,7 @@ public class MowedLawnBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, BlockView world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, net.minecraft.item.Item.TooltipContext source, List<Text> tooltip, TooltipType context) {
         tooltip.add(Text.translatable("tooltip.botanikos.lawn.direction").formatted(Formatting.GRAY));
         if (this instanceof MowedLawnLayerBlock) {
             tooltip.add(Text.translatable("tooltip.botanikos.lawn.layers").formatted(Formatting.GRAY));

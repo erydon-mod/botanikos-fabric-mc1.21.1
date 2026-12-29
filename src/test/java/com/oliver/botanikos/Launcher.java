@@ -11,15 +11,19 @@ public final class Launcher {
         System.setProperty("fabric.development", "true");
         System.setProperty("fabric.unitTest", "true");
         ClassLoader loader = new Knot(EnvType.CLIENT).init(new String[0]);
-        loader.loadClass(Launcher.class.getName()).getMethod("run", String.class).invoke(null, args[0]);
+        loader.loadClass(Launcher.class.getName()).getMethod("run", String[].class).invoke(null, (Object) args);
     }
 
     // Both the bootstrap and the test must see Loader's transformed Minecraft classes.
-    public static void run(String testClass) throws ReflectiveOperationException {
+    public static void run(String[] tests) throws ReflectiveOperationException {
         SharedConstants.createGameVersion();
         Bootstrap.initialize();
         new Botanikos().onInitialize();
-        Class.forName(Launcher.class.getPackageName() + "." + testClass)
-            .getMethod("main", String[].class).invoke(null, (Object) new String[0]);
+        net.fabricmc.fabric.api.renderer.v1.RendererAccess.INSTANCE.registerRenderer(
+            net.fabricmc.fabric.impl.client.indigo.renderer.IndigoRenderer.INSTANCE);
+        for (String testClass : tests) {
+            Class.forName(Launcher.class.getPackageName() + "." + testClass)
+                .getMethod("main", String[].class).invoke(null, (Object) new String[0]);
+        }
     }
 }

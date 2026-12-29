@@ -1,9 +1,7 @@
 package com.oliver.botanikos;
 
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
-import net.fabricmc.fabric.impl.client.indigo.renderer.IndigoRenderer;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -13,12 +11,9 @@ import net.minecraft.util.Identifier;
 /** Exercise the actual Indigo bake using separate atlas regions for every grass sheet. */
 final class GrassRenderingTest {
     static void verify(OrnamentalGrassMesh data, OrnamentalGrass grass) {
-        if (!RendererAccess.INSTANCE.hasRenderer()) {
-            RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
-        }
-        var id = new Identifier("botanikos", "grass_test");
+        var id = Identifier.of("botanikos", "grass_test");
         try (var contents = new SpriteContents(id, new SpriteDimensions(64, 64),
-                new NativeImage(64, 64, false), AnimationResourceMetadata.EMPTY)) {
+                new NativeImage(64, 64, false), ResourceMetadata.NONE)) {
             Sprite[] pages = new Sprite[OrnamentalGrassMesh.PAGE_COUNT];
             for (int i = 0; i < pages.length; i++) {
                 pages[i] = new Sprite(id, contents, (pages.length + 2) * 64, 256, (i + 1) * 64, 64) {};
@@ -40,8 +35,8 @@ final class GrassRenderingTest {
                             int corner = index % 2 == 0 ? i : 3 - i;
                             check(quad.x(i) == face.x(corner) && quad.y(i) == face.y(corner) && quad.z(i) == face.z(corner),
                                 "Grass card moved or reversed incorrectly");
-                            float u = page.getFrameU(corner == 0 || corner == 3 ? face.u0() : face.u1());
-                            float v = page.getFrameV(corner < 2 ? face.v1() : face.v0());
+                            float u = page.getFrameU((corner == 0 || corner == 3 ? face.u0() : face.u1()) / 16f);
+                            float v = page.getFrameV((corner < 2 ? face.v1() : face.v0()) / 16f);
                             check(Math.abs(quad.u(i) - u) < 1e-6f && Math.abs(quad.v(i) - v) < 1e-6f,
                                 "Wrong grass sprite, crop or orientation");
                         }

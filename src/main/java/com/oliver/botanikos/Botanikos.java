@@ -21,12 +21,12 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public final class Botanikos implements ModInitializer {
-    static final Identifier MOWED_LAWN_ID = new Identifier("botanikos", "mowed_lawn");
-    static final Identifier MOWED_LAWN_LAYER_ID = new Identifier("botanikos", "mowed_lawn_layer");
-    static final Identifier BOX_EDGING_ID = new Identifier("botanikos", "box_edging");
-    static final Identifier YEW_HEDGE_ID = new Identifier("botanikos", "yew_hedge");
-    static final Identifier WISTERIA_ID = new Identifier("botanikos", "wisteria_lilac");
-    static final Identifier WHITE_WISTERIA_ID = new Identifier("botanikos", "wisteria_white");
+    static final Identifier MOWED_LAWN_ID = Identifier.of("botanikos", "mowed_lawn");
+    static final Identifier MOWED_LAWN_LAYER_ID = Identifier.of("botanikos", "mowed_lawn_layer");
+    static final Identifier BOX_EDGING_ID = Identifier.of("botanikos", "box_edging");
+    static final Identifier YEW_HEDGE_ID = Identifier.of("botanikos", "yew_hedge");
+    static final Identifier WISTERIA_ID = Identifier.of("botanikos", "wisteria_lilac");
+    static final Identifier WHITE_WISTERIA_ID = Identifier.of("botanikos", "wisteria_white");
     static final Block MOWED_LAWN = new MowedLawnBlock(lawnSettings());
     static final Block MOWED_LAWN_LAYER = new MowedLawnLayerBlock(lawnSettings().nonOpaque());
     static final Block BOX_EDGING = hedge(BOX_EDGING_ID, MapColor.GREEN);
@@ -68,12 +68,12 @@ public final class Botanikos implements ModInitializer {
                 .strength(0.2f).nonOpaque().noCollision().sounds(BlockSoundGroup.GRASS)
                 .pistonBehavior(PistonBehavior.BLOCK), species);
             GRASSES.put(species, block);
-            gardenItems.add(registerPlantedItem(new Identifier("botanikos", species.path()), block));
+            gardenItems.add(registerPlantedItem(Identifier.of("botanikos", species.path()), block));
         }
 
-        Item emblem = Registry.register(Registries.ITEM, new Identifier("botanikos", "emblem"),
+        Item emblem = Registry.register(Registries.ITEM, Identifier.of("botanikos", "emblem"),
             new Item(new Item.Settings()));
-        Registry.register(Registries.ITEM_GROUP, new Identifier("botanikos", "botanikos"),
+        Registry.register(Registries.ITEM_GROUP, Identifier.of("botanikos", "botanikos"),
             FabricItemGroup.builder()
                 .icon(() -> new ItemStack(emblem))
                 .displayName(Text.translatable("itemGroup.botanikos"))
@@ -117,7 +117,7 @@ public final class Botanikos implements ModInitializer {
     private static Item registerTopiary(TopiaryForm form, String species, MapColor color) {
         String name = form.blockPath(species);
         TopiaryBlock block = new TopiaryBlock(topiarySettings(color), form);
-        Identifier id = new Identifier("botanikos", name);
+        Identifier id = Identifier.of("botanikos", name);
         Registry.register(Registries.BLOCK, id, block);
         Item item = Registry.register(Registries.ITEM, id, new TopiaryBlockItem(block, new Item.Settings()));
         if (form == TopiaryForm.BALL) {
@@ -128,7 +128,7 @@ public final class Botanikos implements ModInitializer {
     }
 
     private static void registerLegacyTopiary(String name, TopiaryBlock block) {
-        Identifier id = new Identifier("botanikos", name);
+        Identifier id = Identifier.of("botanikos", name);
         Registry.register(Registries.BLOCK, id, block);
         Registry.register(Registries.ITEM, id, new TopiaryBlockItem.LegacyItem(block, new Item.Settings()));
     }

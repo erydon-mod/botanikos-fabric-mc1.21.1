@@ -41,13 +41,13 @@ public final class ComplementaryFoliageLighting {
             sprite("mowed_lawn_fronds"), sprite("mowed_lawn_blades"), sprite("mowed_lawn_blades_profile")
         ));
         for (int page = 0; page < OrnamentalGrassMesh.PAGE_COUNT; page++) {
-            sprites.add(new Identifier("botanikos", OrnamentalGrassMesh.pagePath(page)));
+            sprites.add(Identifier.of("botanikos", OrnamentalGrassMesh.pagePath(page)));
         }
         return List.copyOf(sprites);
     }
 
     private static Identifier sprite(String name) {
-        return new Identifier("botanikos", "block/" + name);
+        return Identifier.of("botanikos", "block/" + name);
     }
 
     public static String uniformName(int index) {

@@ -11,14 +11,12 @@ import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.mesh.Mesh;
-import net.fabricmc.fabric.impl.client.indigo.renderer.IndigoRenderer;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -123,10 +121,9 @@ public final class WisteriaTest {
     }
 
     private static void checkCache() {
-        RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
-        var id = new Identifier("botanikos", "wisteria_test");
+        var id = Identifier.of("botanikos", "wisteria_test");
         try (var contents = new SpriteContents(id, new SpriteDimensions(64, 64),
-                new NativeImage(64, 64, false), AnimationResourceMetadata.EMPTY)) {
+                new NativeImage(64, 64, false), ResourceMetadata.NONE)) {
             Sprite sprite = new Sprite(id, contents, 1024, 1024, 256, 256) {};
             Sprite purple = new Sprite(id, contents, 1024, 1024, 384, 256) {};
             Sprite white = new Sprite(id, contents, 1024, 1024, 512, 256) {};
@@ -184,7 +181,7 @@ public final class WisteriaTest {
         BlockState auto = Botanikos.WISTERIA.getDefaultState();
         BlockState white = Botanikos.WHITE_WISTERIA.getDefaultState();
         for (BlockState state : List.of(auto, white)) {
-            var id = new Identifier("botanikos", state == auto ? "wisteria_lilac" : "wisteria_white");
+            var id = Identifier.of("botanikos", state == auto ? "wisteria_lilac" : "wisteria_white");
             check(Registries.BLOCK.get(id) == state.getBlock() && Registries.ITEM.get(id) == state.getBlock().asItem(),
                 "Block and item registration for " + id);
             check(state.get(WisteriaBlock.GROWTH) == Growth.AUTO, "Wisteria must start in automatic mode");

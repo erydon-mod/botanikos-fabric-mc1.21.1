@@ -14,7 +14,7 @@ public final class TopiaryGeometryTest {
         int mediumAndLargeQuads = 0;
         for (TopiaryForm form : TopiaryForm.values()) {
             for (TopiaryMesh.Species species : TopiaryMesh.Species.values()) {
-                Identifier id = new Identifier("botanikos", form.blockPath(species.name().toLowerCase(Locale.ROOT)));
+                Identifier id = Identifier.of("botanikos", form.blockPath(species.name().toLowerCase(Locale.ROOT)));
                 TopiaryBlock plant = (TopiaryBlock) Registries.BLOCK.get(id);
                 check(plant.asItem() == Registries.ITEM.get(id) && plant.getStateManager().getStates().size() == 24, id.toString());
                 check(plant.canonicalBlock() == plant, "Unexpected legacy block " + id);

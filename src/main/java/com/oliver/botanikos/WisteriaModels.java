@@ -46,12 +46,13 @@ final class WisteriaModels extends ForwardingBakedModel {
         ModelLoadingPlugin.register(context -> {
             Map<Sprite, Atlas> atlases = new ConcurrentHashMap<>();
             context.modifyModelAfterBake().register((model, bake) -> {
-                if (model == null || !(bake.id() instanceof ModelIdentifier id)
-                    || !id.getNamespace().equals(Botanikos.WISTERIA_ID.getNamespace())) {
+                ModelIdentifier id = bake.topLevelId();
+                if (model == null || id == null
+                    || !id.id().getNamespace().equals(Botanikos.WISTERIA_ID.getNamespace())) {
                     return model;
                 }
-                boolean white = id.getPath().equals(Botanikos.WHITE_WISTERIA_ID.getPath());
-                if (!white && !id.getPath().equals(Botanikos.WISTERIA_ID.getPath())) {
+                boolean white = id.id().getPath().equals(Botanikos.WHITE_WISTERIA_ID.getPath());
+                if (!white && !id.id().getPath().equals(Botanikos.WISTERIA_ID.getPath())) {
                     return model;
                 }
                 Sprite leaves = bake.textureGetter().apply(sprite(WisteriaMesh.LEAVES));
@@ -61,13 +62,13 @@ final class WisteriaModels extends ForwardingBakedModel {
                     WisteriaMesh.SPRAY, bake.textureGetter().apply(sprite(WisteriaMesh.SPRAY)),
                     WisteriaMesh.WHITE_FLOWERS, bake.textureGetter().apply(sprite(WisteriaMesh.WHITE_FLOWERS)),
                     WisteriaMesh.FLOWERS, bake.textureGetter().apply(sprite(WisteriaMesh.FLOWERS)))));
-                return new WisteriaModels(model, atlas, id.getVariant().equals("inventory"), white);
+                return new WisteriaModels(model, atlas, id.variant().equals("inventory"), white);
             });
         });
     }
 
     private static SpriteIdentifier sprite(String name) {
-        return new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, new Identifier("botanikos", "block/" + name));
+        return new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, Identifier.of("botanikos", "block/" + name));
     }
 
     private WisteriaModels(BakedModel model, Atlas atlas, boolean item, boolean white) {

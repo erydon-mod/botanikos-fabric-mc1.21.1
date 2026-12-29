@@ -1,5 +1,9 @@
 # Unreleased
 
+## 1.0.17 — Fabric 1.21.1
+
+- Added Minecraft 1.21.1 support for garden plants and lawns. Use Java 21 and Fabric API for 1.21.1. If using Sodium, choose 0.6 or later and remove Indium.
+
 ## Added
 
 - The [Axiom mowing brush](tools/axiom/README.md) can now mow a checkerboard with the grass leaning in four directions. Choose the square size and starting corner, or switch off **Four directions** for a two-direction pattern. Load the updated script in Axiom to use it with your existing Botanikos installation.

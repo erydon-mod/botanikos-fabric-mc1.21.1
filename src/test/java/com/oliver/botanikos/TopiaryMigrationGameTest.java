@@ -35,7 +35,7 @@ public final class TopiaryMigrationGameTest {
     private record Plant(TopiaryBlock old, BlockPos origin, int size, int layers) {
         static Plant at(String species, int size, int offset, int layers) {
             String id = "topiary_ball_" + species + (size == 2 ? "_medium" : "_large");
-            var block = (TopiaryBlock) Registries.BLOCK.get(new Identifier("botanikos", id));
+            var block = (TopiaryBlock) Registries.BLOCK.get(Identifier.of("botanikos", id));
             return new Plant(block, BASE.south(offset), size, layers);
         }
 
@@ -107,7 +107,7 @@ public final class TopiaryMigrationGameTest {
         world.setBlockState(far.down(), Botanikos.MOWED_LAWN.getDefaultState(), FLAGS);
         world.setBlockState(far, hedge.getDefaultState(), Block.NOTIFY_ALL);
         // Both rays stay inside the two empty cells. Each half belongs to its nearest hedge.
-        var player = test.createMockCreativePlayer();
+        var player = test.createMockPlayer(net.minecraft.world.GameMode.CREATIVE);
         for (BlockPos owner : List.of(low, far)) {
             int sign = owner.equals(low) ? 1 : -1;
             var point = Vec3d.ofBottomCenter(owner).add(.75 * sign, 0, .375 * sign);
@@ -162,7 +162,7 @@ public final class TopiaryMigrationGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
     public void ornamentalGrasses(TestContext test) {
         var world = test.getWorld();
-        var player = test.createMockCreativePlayer();
+        var player = test.createMockPlayer(net.minecraft.world.GameMode.CREATIVE);
         BlockPos anchor = test.getAbsolutePos(new BlockPos(3, 2, 3));
         for (var species : OrnamentalGrass.values()) {
             var grass = Botanikos.grass(species);
@@ -186,7 +186,7 @@ public final class TopiaryMigrationGameTest {
                 default -> OrnamentalGrass.REED;
             };
             player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Botanikos.grass(other)));
-            test.assertFalse(planted.onUse(world, player, Hand.MAIN_HAND, hit).isAccepted(), other + " resized " + species);
+            test.assertFalse(planted.onUseWithItem(player.getMainHandStack(), world, player, Hand.MAIN_HAND, hit).isAccepted(), other + " resized " + species);
 
             world.setBlockState(anchor.down(), Botanikos.MOWED_LAWN.getDefaultState(), Block.NOTIFY_ALL);
             player.setStackInHand(Hand.MAIN_HAND, new ItemStack(grass));
@@ -195,7 +195,7 @@ public final class TopiaryMigrationGameTest {
                 test.assertTrue(current.get(Properties.LAYERS) == 8, species + " did not follow raised ground");
                 var centre = Vec3d.ofCenter(anchor);
                 var body = TopiaryRaycast.findCloser(world, centre.add(-2, 0, 0), centre.add(2, 0, 0), null);
-                test.assertTrue(body != null && current.onUse(world, player, Hand.MAIN_HAND, body).isAccepted()
+                test.assertTrue(body != null && current.onUseWithItem(player.getMainHandStack(), world, player, Hand.MAIN_HAND, body).isAccepted()
                     && world.getBlockState(anchor).get(OrnamentalGrassBlock.SIZE) == next, "Failed to resize " + species);
                 Vec3d tip = Vec3d.ofBottomCenter(anchor).add(0, species.height(next) - .25, 0);
                 var top = world.raycast(new RaycastContext(tip.add(-1, 0, 0), tip.add(1, 0, 0),

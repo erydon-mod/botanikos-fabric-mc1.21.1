@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
@@ -13,7 +13,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Formatting;
@@ -99,27 +99,27 @@ class TopiaryBlock extends Block {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
+    public ItemActionResult onUseWithItem(ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
                               BlockHitResult hit) {
-        TopiaryBlock held = TopiaryBlockItem.heldPlant(player.getStackInHand(hand).getItem());
+        TopiaryBlock held = TopiaryBlockItem.heldPlant(heldStack.getItem());
         if (this != canonical || held == null || held.canonical != this) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         int availableSizes = Math.min(3, world.getTopY() - pos.getY());
         int currentSize = state.get(SIZE);
         BlockState above = world.getBlockState(pos.up(currentSize));
         if (above.getBlock() instanceof TopiaryBlock && above.contains(LAYERS) && above.get(LAYERS).equals(state.get(LAYERS))) {
-            return ActionResult.success(world.isClient);
+            return ItemActionResult.success(world.isClient);
         }
         int nextSize = currentSize % availableSizes + 1;
         if (!world.isClient && player.canModifyAt(world, pos)) {
             world.setBlockState(pos, state.with(SIZE, nextSize), Block.NOTIFY_ALL);
         }
-        return ActionResult.success(world.isClient);
+        return ItemActionResult.success(world.isClient);
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, BlockView world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, net.minecraft.item.Item.TooltipContext source, List<Text> tooltip, TooltipType context) {
         if (this == canonical) {
             tooltip.add(Text.translatable("tooltip.botanikos.topiary.resize").formatted(Formatting.GRAY));
             tooltip.add(Text.translatable("tooltip.botanikos.topiary.stack").formatted(Formatting.GRAY));
@@ -127,7 +127,7 @@ class TopiaryBlock extends Block {
     }
 
     @Override
-    public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+    public ItemStack getPickStack(net.minecraft.world.WorldView world, BlockPos pos, BlockState state) {
         return new ItemStack(canonical);
     }
 
