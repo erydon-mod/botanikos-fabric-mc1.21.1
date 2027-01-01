@@ -89,9 +89,9 @@ final class BoxEdgingBlock extends Block {
         return state.with(CONNECTIONS.get(direction), connects && state.get(LAYERS).equals(neighborState.get(LAYERS)));
     }
 
-    private BlockState updateConnections(BlockState state, BlockView world, BlockPos pos) {
+    BlockState updateConnections(BlockState state, BlockView world, BlockPos pos) {
         for (Direction side : Direction.Type.HORIZONTAL) {
-            BlockState neighbor = world.getBlockState(pos.offset(side));
+            BlockState neighbor = PlantingSurface.outlineNeighbor(world, pos.offset(side));
             state = state.with(CONNECTIONS.get(side), neighbor.isOf(this) && state.get(LAYERS).equals(neighbor.get(LAYERS)));
         }
         return state;

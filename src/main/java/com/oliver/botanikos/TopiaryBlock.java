@@ -1,5 +1,7 @@
 package com.oliver.botanikos;
 
+import com.oliver.botanikos.options.OptionPolicy;
+
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -26,8 +28,8 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-class TopiaryBlock extends Block {
-    static final IntProperty SIZE = IntProperty.of("size", 1, 3);
+public class TopiaryBlock extends Block {
+    public static final IntProperty SIZE = IntProperty.of("size", 1, 3);
     static final IntProperty LAYERS = Properties.LAYERS;
     // Earlier saves store a block for every cell. New values describe the single planting block.
     private static final IntProperty MEDIUM_PART = IntProperty.of("part", 0, 11);
@@ -98,20 +100,28 @@ class TopiaryBlock extends Block {
         return canonical;
     }
 
+    public static boolean supportsCrown(BlockView world, BlockPos pos, BlockState state) {
+        BlockState above = world.getBlockState(pos.up(state.get(SIZE)));
+        return above.getBlock() instanceof TopiaryBlock && above.contains(LAYERS)
+            && above.get(LAYERS).equals(state.get(LAYERS));
+    }
+
     @Override
     public ItemActionResult onUseWithItem(ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
                               BlockHitResult hit) {
         TopiaryBlock held = TopiaryBlockItem.heldPlant(heldStack.getItem());
-        if (this != canonical || held == null || held.canonical != this) {
+        if (this != canonical || hand != Hand.MAIN_HAND || player.isSpectator()
+                || heldStack.isEmpty() && TopiaryBlockItem.heldPlant(player.getOffHandStack().getItem()) != null
+                || held != null && (held.canonical != this || player.shouldCancelInteraction())
+                || held == null && !OptionPolicy.primary(state, heldStack, player.getOffHandStack(), player.shouldCancelInteraction())) {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         int availableSizes = Math.min(3, world.getTopY() - pos.getY());
         int currentSize = state.get(SIZE);
-        BlockState above = world.getBlockState(pos.up(currentSize));
-        if (above.getBlock() instanceof TopiaryBlock && above.contains(LAYERS) && above.get(LAYERS).equals(state.get(LAYERS))) {
+        if (supportsCrown(world, pos, state)) {
             return ItemActionResult.success(world.isClient);
         }
-        int nextSize = currentSize % availableSizes + 1;
+        int nextSize = Math.floorMod(currentSize - 1 + (player.shouldCancelInteraction() ? -1 : 1), availableSizes) + 1;
         if (!world.isClient && player.canModifyAt(world, pos)) {
             world.setBlockState(pos, state.with(SIZE, nextSize), Block.NOTIFY_ALL);
         }

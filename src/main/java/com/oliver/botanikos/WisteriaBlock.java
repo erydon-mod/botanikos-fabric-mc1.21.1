@@ -1,5 +1,7 @@
 package com.oliver.botanikos;
 
+import com.oliver.botanikos.options.OptionPolicy;
+
 import com.google.common.cache.CacheBuilder;
 import java.util.List;
 import java.util.Map;
@@ -24,8 +26,8 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-final class WisteriaBlock extends Block {
-    enum Growth implements StringIdentifiable {
+public final class WisteriaBlock extends Block {
+    public enum Growth implements StringIdentifiable {
         AUTO("auto"), STEM("stem"), CANOPY("canopy");
 
         private final String name;
@@ -41,7 +43,7 @@ final class WisteriaBlock extends Block {
     }
 
     // Keep distinct model IDs in the blockstate JSON so a training change invalidates the chunk mesh.
-    static final EnumProperty<Growth> GROWTH = EnumProperty.of("growth", Growth.class);
+    public static final EnumProperty<Growth> GROWTH = EnumProperty.of("growth", Growth.class);
     private static final Direction[] DIRECTIONS = {
         Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN
     };
@@ -204,11 +206,12 @@ final class WisteriaBlock extends Block {
     @Override
     public ItemActionResult onUseWithItem(ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
                               BlockHitResult hit) {
-        if (hand != Hand.MAIN_HAND || !heldStack.isEmpty() || player.isSneaking()) {
+        if (hand != Hand.MAIN_HAND || player.isSpectator()
+                || !OptionPolicy.primary(state, heldStack, player.getOffHandStack(), player.shouldCancelInteraction())) {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!world.isClient && player.canModifyAt(world, pos)) {
-            BlockState next = state.cycle(GROWTH);
+            BlockState next = player.shouldCancelInteraction() ? state.cycle(GROWTH).cycle(GROWTH) : state.cycle(GROWTH);
             world.setBlockState(pos, next, Block.NOTIFY_ALL);
             player.sendMessage(Text.translatable("message.botanikos.wisteria." + next.get(GROWTH).asString()), true);
         }

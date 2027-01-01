@@ -88,7 +88,7 @@ final class BoxEdgingModels {
         EdgingModel(BakedModel model, AtlasMeshes meshes, boolean item) {
             wrapped = model;
             this.meshes = meshes;
-            inventory = item ? meshes.bake(BoxEdgingMesh.build(0, false, false, 0, -1, -1, 0, 8,
+            inventory = item ? meshes.bake(BoxEdgingMesh.build(0, false, meshes.style.species == TopiaryMesh.Species.YEW, 0, -1, -1, 0, 8,
                 0, 0, 0, meshes.style.species), true) : null;
         }
 

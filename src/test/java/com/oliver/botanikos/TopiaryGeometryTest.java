@@ -1,5 +1,16 @@
 package com.oliver.botanikos;
 
+import com.oliver.botanikos.options.OptionPolicy;
+import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.world.BlockView;
+import net.minecraft.state.property.Properties;
+import net.minecraft.state.property.Property;
 import java.util.Locale;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.registry.Registries;
@@ -10,7 +21,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.EmptyBlockView;
 
 public final class TopiaryGeometryTest {
+    private static final BlockPos PLANT = new BlockPos(0, 64, 0);
+
     public static void main(String[] args) {
+        checkPlantOptions();
         int mediumAndLargeQuads = 0;
         for (TopiaryForm form : TopiaryForm.values()) {
             for (TopiaryMesh.Species species : TopiaryMesh.Species.values()) {
@@ -18,6 +32,14 @@ public final class TopiaryGeometryTest {
                 TopiaryBlock plant = (TopiaryBlock) Registries.BLOCK.get(id);
                 check(plant.asItem() == Registries.ITEM.get(id) && plant.getStateManager().getStates().size() == 24, id.toString());
                 check(plant.canonicalBlock() == plant, "Unexpected legacy block " + id);
+                checkOptions(plant);
+                if (form == TopiaryForm.BALL) {
+                    for (String suffix : List.of("_medium", "_large")) {
+                        var legacy = Registries.BLOCK.get(Identifier.of("botanikos", id.getPath() + suffix));
+                        check(Botanikos.isLegacyTopiary(legacy), "Missing legacy topiary " + id + suffix);
+                        checkMenu(plantingView(4, Blocks.AIR.getDefaultState()), legacy.getDefaultState(), s -> true);
+                    }
+                }
                 for (int size = 1; size <= 3; size++) {
                     int quads = checkMesh(form, species, size);
                     if (size > 1) {
@@ -33,6 +55,90 @@ public final class TopiaryGeometryTest {
         check(mediumAndLargeQuads <= 87_950, "Topiary quad budget exceeded at " + mediumAndLargeQuads);
         System.out.println("Topiary geometry passed for 18 meshes and 144 planted states. Medium and large crowns use "
             + mediumAndLargeQuads + " baked quads in total.");
+    }
+
+    private static BlockView plantingView(int clearance, BlockState above) {
+        return (BlockView) Proxy.newProxyInstance(BlockView.class.getClassLoader(),
+            new Class<?>[]{BlockView.class}, (proxy, method, args) -> switch (method.getName()) {
+                case "getBlockState" -> PLANT.up().equals(args[0]) ? above : Blocks.AIR.getDefaultState();
+                case "getTopY" -> PLANT.getY() + clearance;
+                default -> throw new AssertionError(method);
+            });
+    }
+
+    private static <T extends Comparable<T>> List<BlockState> candidates(BlockState state, Property<T> property,
+                                                                        Predicate<BlockState> fits) {
+        return property.getValues().stream().map(value -> state.with(property, value)).filter(fits).toList();
+    }
+
+    private static void checkMenu(BlockView view, BlockState state, Predicate<BlockState> fits, Property<?>... fields) {
+        var expected = List.of(fields);
+        check(OptionPolicy.controls(view, PLANT, state).equals(expected), "Wrong options on " + state);
+        for (var property : state.getProperties()) {
+            // Compare complete states. A layer step must preserve the plant
+            // size, hedge axis and height, mowing direction and waterlogging.
+            var choices = OptionPolicy.choices(view, PLANT, state, property);
+            check(expected.contains(property) ? choices.equals(candidates(state, property, fits)) : choices.isEmpty(),
+                "Unexpected choices for " + property.getName() + " on " + state);
+        }
+    }
+
+    private static void checkPlantOptions() {
+        var view = plantingView(4, Blocks.AIR.getDefaultState());
+        for (var hedge : List.of(Botanikos.BOX_EDGING, Botanikos.YEW_HEDGE)) {
+            for (var state : hedge.getStateManager().getStates()) {
+                // The fixture has no horizontal neighbours. Connections are
+                // recalculated for a new layer, never offered as menu options.
+                if (state.get(Properties.NORTH) || state.get(Properties.EAST)
+                        || state.get(Properties.SOUTH) || state.get(Properties.WEST)) continue;
+                checkMenu(view, state, s -> true, Properties.LAYERS);
+            }
+        }
+        for (var wisteria : List.of(Botanikos.WISTERIA, Botanikos.WHITE_WISTERIA)) {
+            for (var state : wisteria.getStateManager().getStates()) {
+                checkMenu(view, state, s -> true, WisteriaBlock.GROWTH);
+            }
+        }
+        for (var state : Botanikos.MOWED_LAWN.getStateManager().getStates()) {
+            checkMenu(view, state, s -> true, MowedLawnBlock.FACING);
+        }
+        for (var state : Botanikos.MOWED_LAWN_LAYER.getStateManager().getStates()) {
+            checkMenu(view, state, s -> true, Properties.LAYERS, MowedLawnBlock.FACING);
+        }
+        for (var species : OrnamentalGrass.values()) {
+            for (int room : new int[]{1, 2, 3, 4}) {
+                var ceiling = plantingView(room, Blocks.AIR.getDefaultState());
+                // An extra eighth can take a medium lavender or grass over the
+                // build limit. Evaluate each proposed height at its own layer.
+                for (var state : Botanikos.grass(species).getStateManager().getStates()) {
+                    checkMenu(ceiling, state, next -> species.height(next.get(OrnamentalGrassBlock.SIZE))
+                            + (next.get(Properties.LAYERS) - 8) / 8.0f <= room,
+                        OrnamentalGrassBlock.SIZE, Properties.LAYERS);
+                }
+            }
+        }
+    }
+
+    private static void checkOptions(TopiaryBlock plant) {
+        var view = plantingView(4, Blocks.AIR.getDefaultState());
+        for (var crown : plant.getStateManager().getStates()) {
+            checkMenu(view, crown, s -> true, TopiaryBlock.SIZE, Properties.LAYERS);
+        }
+        BlockState state = plant.getDefaultState().with(TopiaryBlock.LAYERS, 4);
+        var ceiling = plantingView(2, Blocks.AIR.getDefaultState());
+        check(OptionPolicy.choices(ceiling, PLANT, state, TopiaryBlock.SIZE).equals(
+            List.of(state, state.with(TopiaryBlock.SIZE, 2))), "Respect build height and preserve planting layers");
+        checkMenu(plantingView(2, state), state, s -> true, Properties.LAYERS);
+        check(!OptionPolicy.primary(state, ItemStack.EMPTY, Items.WATER_BUCKET.getDefaultStack(), false), "Offhand bucket");
+        check(!OptionPolicy.primary(state, ItemStack.EMPTY, Items.DEBUG_STICK.getDefaultStack(), false), "Offhand debug stick");
+        check(!OptionPolicy.primary(state, ItemStack.EMPTY, Items.STONE.getDefaultStack(), true), "Place offhand block");
+        check(OptionPolicy.primary(state, Items.STONE.getDefaultStack(), Items.WATER_BUCKET.getDefaultStack(), false),
+            "Main hand has priority");
+        check(OptionPolicy.primary(state, ItemStack.EMPTY, false), "Empty hand");
+        check(OptionPolicy.primary(state, Items.STONE.getDefaultStack(), false), "Other block");
+        check(!OptionPolicy.primary(state, Items.STONE.getDefaultStack(), true), "Forced placement");
+        check(!OptionPolicy.primary(state, Items.WATER_BUCKET.getDefaultStack(), false), "Bucket");
+        check(!OptionPolicy.primary(state, Items.DEBUG_STICK.getDefaultStack(), false), "Debug stick");
     }
 
     private static int checkMesh(TopiaryForm form, TopiaryMesh.Species species, int size) {

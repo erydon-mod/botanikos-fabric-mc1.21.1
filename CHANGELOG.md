@@ -1,5 +1,9 @@
 # Unreleased
 
+- In Creative, press J over a plant or lawn for a rotatable preview and editable settings in Cinzel. Change planting height in eighths without moving soil. Connected crowns and stacked hedges move together.
+- Right-click to resize plants or turn lawns. Shift reverses the action with an empty hand. Hold Shift with a block for separate placement. Debug Stick choices follow editable properties.
+- Hedge and topiary icons show their proportions in Creative and supported Axiom palettes. Unsupported shader stages and conflicting helpers keep native lighting.
+
 ## 1.0.17 — Fabric 1.21.1
 
 - Added Minecraft 1.21.1 support for garden plants and lawns. Use Java 21 and Fabric API for 1.21.1. If using Sodium, choose 0.6 or later and remove Indium.

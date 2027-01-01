@@ -1,5 +1,12 @@
 package com.oliver.botanikos;
 
+import com.oliver.botanikos.options.OptionPolicy;
+
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.ItemActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.World;
 import java.util.List;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -44,6 +51,21 @@ public class MowedLawnBlock extends HorizontalFacingBlock {
     @Override
     public BlockState getPlacementState(ItemPlacementContext context) {
         return getDefaultState().with(FACING, context.getHorizontalPlayerFacing());
+    }
+
+    @Override
+    public ItemActionResult onUseWithItem(ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
+                              BlockHitResult hit) {
+        if (hand != Hand.MAIN_HAND || player.isSpectator()
+                || !OptionPolicy.primary(state, heldStack, player.getOffHandStack(), player.shouldCancelInteraction())) {
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!world.isClient && player.canModifyAt(world, pos)) {
+            var facing = state.get(FACING);
+            world.setBlockState(pos, state.with(FACING, player.shouldCancelInteraction()
+                ? facing.rotateYCounterclockwise() : facing.rotateYClockwise()), Block.NOTIFY_ALL);
+        }
+        return ItemActionResult.success(world.isClient);
     }
 
     @Override

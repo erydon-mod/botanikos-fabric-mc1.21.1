@@ -69,6 +69,12 @@ public final class TopiaryMigrationGameTest {
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void plantLayers(TestContext test) {
+        com.oliver.botanikos.options.PlantLayerChecks.run(test, Botanikos.BOX_EDGING, Botanikos.YEW_HEDGE, Botanikos.MOWED_LAWN_LAYER);
+        test.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
     public void slopeHedge(TestContext test) {
         var world = test.getWorld();
         BlockPos low = test.getAbsolutePos(new BlockPos(1, 2, 2));
@@ -186,11 +192,17 @@ public final class TopiaryMigrationGameTest {
                 default -> OrnamentalGrass.REED;
             };
             player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Botanikos.grass(other)));
-            test.assertFalse(planted.onUseWithItem(player.getMainHandStack(), world, player, Hand.MAIN_HAND, hit).isAccepted(), other + " resized " + species);
+            player.setSneaking(true);
+            test.assertFalse(planted.onUseWithItem(player.getMainHandStack(), world, player, Hand.MAIN_HAND, hit).isAccepted(), "Blocked separate placement");
+            test.assertTrue(world.getBlockState(anchor) == planted, "Sneaking changed the original planting");
+            player.setSneaking(false);
+            test.assertTrue(planted.onUseWithItem(player.getMainHandStack(), world, player, Hand.MAIN_HAND, hit).isAccepted()
+                && world.getBlockState(anchor) == planted.with(OrnamentalGrassBlock.SIZE, 3),
+                "Non-matching primary action lost the planting level for " + species);
 
             world.setBlockState(anchor.down(), Botanikos.MOWED_LAWN.getDefaultState(), Block.NOTIFY_ALL);
             player.setStackInHand(Hand.MAIN_HAND, new ItemStack(grass));
-            for (int next : new int[] {3, 1, 2}) {
+            for (int next : new int[] {1, 2, 3}) {
                 var current = world.getBlockState(anchor);
                 test.assertTrue(current.get(Properties.LAYERS) == 8, species + " did not follow raised ground");
                 var centre = Vec3d.ofCenter(anchor);
